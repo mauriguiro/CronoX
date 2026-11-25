@@ -26,7 +26,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final storage = StorageService();
     await storage.init();
     final savedSound = storage.getSoundType();
+    final savedVolume = storage.getAudioVolume();
     AudioService().setSoundType(savedSound);
+    AudioService().setVolume(savedVolume);
   }
 
   void _showSoundSettingsDialog() {
@@ -113,9 +115,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     children: [
                       const Icon(Icons.volume_up, size: 18, color: Color(0xFF94A3B8)),
                       const SizedBox(width: 8),
-                      const Text(
-                        'Volumen',
-                        style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                      Text(
+                        'Volumen (${(currentVolume * 100).round()}%)',
+                        style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
                       ),
                       Expanded(
                         child: Slider(
@@ -127,6 +129,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           onChanged: (val) {
                             setDialogState(() => currentVolume = val);
                             AudioService().setVolume(val);
+                            StorageService().setAudioVolume(val);
                           },
                           onChangeEnd: (val) {
                             AudioService().playPreview(selectedSound);
@@ -134,6 +137,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         ),
                       ),
                     ],
+                  ),
+                  const Text(
+                    'Canal Multimedia: Suena como audio propio de la app y se ajusta con las teclas de volumen de tu teléfono.',
+                    style: TextStyle(color: Color(0xFF64748B), fontSize: 11),
                   ),
                 ],
               ),

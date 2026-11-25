@@ -30,6 +30,11 @@ class StorageService {
     await _prefs?.setInt('selected_sound_type', type);
   }
 
+  double getAudioVolume() => _prefs?.getDouble('audio_volume') ?? 1.0;
+  Future<void> setAudioVolume(double val) async {
+    await _prefs?.setDouble('audio_volume', val);
+  }
+
   // Cuenta Regresiva
   int getCountdownDuration() => _prefs?.getInt('cd_duration_sec') ?? 300; // 5 minutos por defecto
   Future<void> setCountdownDuration(int seconds) async {

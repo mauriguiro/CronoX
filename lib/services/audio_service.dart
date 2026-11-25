@@ -45,25 +45,26 @@ class AudioService {
     _player = AudioPlayer();
     _player.setReleaseMode(ReleaseMode.stop);
 
-    // Configuración para que el sonido se escuche nítido en el canal de alarma/asistencia
+    // Configuración para que el sonido se escuche en el canal MULTIMEDIA de la app (no herramientas de sistema)
+    final mediaContext = AudioContext(
+      android: const AudioContextAndroid(
+        isSpeakerphoneOn: false,
+        stayAwake: true,
+        contentType: AndroidContentType.music,
+        usageType: AndroidUsageType.media,
+        audioFocus: AndroidAudioFocus.gainTransientMayDuck,
+      ),
+      iOS: AudioContextIOS(
+        category: AVAudioSessionCategory.playback,
+        options: const {
+          AVAudioSessionOptions.duckOthers,
+        },
+      ),
+    );
+
     try {
-      await AudioPlayer.global.setAudioContext(
-        AudioContext(
-          android: const AudioContextAndroid(
-            isSpeakerphoneOn: false,
-            stayAwake: true,
-            contentType: AndroidContentType.sonification,
-            usageType: AndroidUsageType.assistanceSonification,
-            audioFocus: AndroidAudioFocus.gainTransientMayDuck,
-          ),
-          iOS: AudioContextIOS(
-            category: AVAudioSessionCategory.playback,
-            options: const {
-              AVAudioSessionOptions.duckOthers,
-            },
-          ),
-        ),
-      );
+      await AudioPlayer.global.setAudioContext(mediaContext);
+      await _player.setAudioContext(mediaContext);
     } catch (e) {
       debugPrint('Error configurando AudioContext: $e');
     }
