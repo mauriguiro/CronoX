@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
 import '../main.dart';
 import '../services/audio_service.dart';
 import '../services/storage_service.dart';
@@ -15,28 +14,19 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
   late final TabController _tabController;
-  bool _keepScreenOn = true;
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
-    _loadWakelockState();
+    _loadSettings();
   }
 
-  Future<void> _loadWakelockState() async {
+  Future<void> _loadSettings() async {
     final storage = StorageService();
     await storage.init();
-    final saved = storage.getKeepScreenOn();
     final savedSound = storage.getSoundType();
     AudioService().setSoundType(savedSound);
-
-    if (mounted) {
-      setState(() => _keepScreenOn = saved);
-      if (saved) {
-        WakelockPlus.enable();
-      }
-    }
   }
 
   void _showSoundSettingsDialog() {
@@ -163,30 +153,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         },
       ),
     );
-  }
-
-  void _toggleKeepScreenOn() {
-    setState(() {
-      _keepScreenOn = !_keepScreenOn;
-    });
-    StorageService().setKeepScreenOn(_keepScreenOn);
-    if (_keepScreenOn) {
-      WakelockPlus.enable();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Pantalla siempre encendida activada'),
-          duration: Duration(seconds: 2),
-        ),
-      );
-    } else {
-      WakelockPlus.disable();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Pantalla en modo normal (puede apagarse mientras corre el audio de fondo)'),
-          duration: Duration(seconds: 2),
-        ),
-      );
-    }
   }
 
   void _showInfoDialog() {
@@ -344,16 +310,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               size: 22,
             ),
             onPressed: _showSoundSettingsDialog,
-          ),
-          // Botón mantener pantalla encendida
-          IconButton(
-            tooltip: _keepScreenOn ? 'Pantalla siempre activa (ON)' : 'Pantalla normal (OFF)',
-            icon: Icon(
-              _keepScreenOn ? Icons.wb_sunny_rounded : Icons.wb_sunny_outlined,
-              color: _keepScreenOn ? const Color(0xFFF59E0B) : const Color(0xFF64748B),
-              size: 22,
-            ),
-            onPressed: _toggleKeepScreenOn,
           ),
           // Botón información
           IconButton(

@@ -339,30 +339,13 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'REINICIOS AUTOMÁTICOS',
-                  style: TextStyle(
-                    color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.2,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  _restartCount == 0
-                      ? 'Reinicio automático activo (esperando 1° ciclo)'
-                      : '$_restartCount ${_restartCount == 1 ? 'reinicio completado' : 'reinicios completados'}',
-                  style: TextStyle(
-                    color: hasRestarts ? const Color(0xFF10B981) : (isDark ? Colors.white70 : const Color(0xFF334155)),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
+            child: Text(
+              'Reinicios automáticos',
+              style: TextStyle(
+                color: isDark ? Colors.white : const Color(0xFF0F172A),
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           Container(
@@ -421,12 +404,14 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Configurar Descuento (DÍAS : H : M : S)',
+                  'Configuración de tiempo',
                   style: TextStyle(
                     color: isDark ? Colors.white : const Color(0xFF0F172A),
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
@@ -476,31 +461,6 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 14),
-          // Botones rápidos de ajuste (+30s, +1m, +5m, +10m, +1h, +1d, Limpiar)
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            alignment: WrapAlignment.center,
-            children: [
-              _buildQuickButton('+30 seg', () => _adjustTime(deltaSeconds: 30), isDark: isDark),
-              _buildQuickButton('+1 min', () => _adjustTime(deltaMinutes: 1), isDark: isDark),
-              _buildQuickButton('+5 min', () => _adjustTime(deltaMinutes: 5), isDark: isDark),
-              _buildQuickButton('+10 min', () => _adjustTime(deltaMinutes: 10), isDark: isDark),
-              _buildQuickButton('+1 hora', () => _adjustTime(deltaHours: 1), isDark: isDark),
-              _buildQuickButton('+1 día', () => _adjustTime(deltaDays: 1), isDark: isDark),
-              _buildQuickButton('Limpiar a 0', () {
-                setState(() {
-                  _configuredDays = 0;
-                  _configuredHours = 0;
-                  _configuredMinutes = 0;
-                  _configuredSeconds = 0;
-                  _remaining = Duration.zero;
-                });
-                _saveSettings();
-              }, isDanger: true, isDark: isDark),
-            ],
           ),
         ],
       ),
@@ -565,40 +525,9 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
     );
   }
 
-  Widget _buildQuickButton(String label, VoidCallback onTap, {bool isDanger = false, required bool isDark}) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: isDanger
-              ? const Color(0xFFEF4444).withAlpha(38)
-              : (isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9)),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: isDanger
-                ? const Color(0xFFEF4444).withAlpha(128)
-                : (isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1)),
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isDanger
-                ? const Color(0xFFDC2626)
-                : (isDark ? const Color(0xFFE2E8F0) : const Color(0xFF334155)),
-            fontSize: 11,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildConfigurationCards(bool isDark) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E293B) : Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -606,7 +535,7 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
       ),
       child: Column(
         children: [
-          // Switch 1: Reinicio automático vs quedar en cero
+          // Switch 1: Reinicio automático
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(
@@ -615,15 +544,6 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
                 color: isDark ? Colors.white : const Color(0xFF0F172A),
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-              ),
-            ),
-            subtitle: Text(
-              _autoRestart
-                  ? 'Al llegar a 0 vuelve a empezar en ciclo continuo'
-                  : 'Se detiene en cero al terminar',
-              style: TextStyle(
-                color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
-                fontSize: 12,
               ),
             ),
             secondary: Icon(
@@ -638,24 +558,17 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
             },
           ),
 
-          Divider(color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0), height: 16),
+          Divider(color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0), height: 1),
 
-          // Switch 2: Alerta de proximidad (5..4..3..2..0)
+          // Switch 2: Alerta de proximidad a 0
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(
-              'Alerta de Proximidad',
+              'Alerta de proximidad a 0',
               style: TextStyle(
                 color: isDark ? Colors.white : const Color(0xFF0F172A),
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-              ),
-            ),
-            subtitle: Text(
-              'Bip cada segundo faltando 5 (5..4..3..2) y bip largo en 0',
-              style: TextStyle(
-                color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
-                fontSize: 12,
               ),
             ),
             secondary: Icon(
