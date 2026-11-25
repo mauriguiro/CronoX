@@ -183,7 +183,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
             const SizedBox(width: 8),
             const Text(
-              'v1.1',
+              'v1.2',
               style: TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
             ),
           ],
@@ -287,7 +287,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 ),
               ),
               child: Text(
-                'v1.1',
+                'v1.2',
                 style: TextStyle(
                   color: isDark ? const Color(0xFF00E5FF) : const Color(0xFF0284C7),
                   fontSize: 10,

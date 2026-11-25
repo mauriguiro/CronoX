@@ -3,6 +3,20 @@ Todos los cambios notables de este proyecto están documentados en este archivo.
 
 ---
 
+## [1.2.0] - 2026-11-25
+
+### 🔊 Audio y Sonido Multimedia
+* **Canal Multimedia Dedicado:** Configuración del reproductor sonoro en modo Multimedia (`AndroidUsageType.media` y `AndroidContentType.music`). Las alertas y bips ahora responden al control de volumen multimedia del teléfono y al deslizador de la app, sin requerir subir el volumen de herramientas o sonidos del sistema.
+
+### 🎨 Refinamiento y Limpieza de Interfaz
+* **Configuración de Tiempo Despejada:** Retiro de los botones de incremento rápido (+1, +5, etc.) en la Cuenta Regresiva para una estética más limpia y concisa.
+* **Título Unificado:** Reemplazo de títulos anteriores por "Configuración de tiempo" en una única línea sin saltos de texto innecesarios.
+* **Tarjeta de Reinicios Automáticos Minimalista:** Rediseño del cajón para mostrar exclusivamente el título "Reinicios automáticos" y el contador de ciclos activo (`# X`).
+* **Switches Simplificados:** Retiro de subtítulos y leyendas explicativas secundarias; renombrado exacto a "Alerta de proximidad a 0".
+* **Barra Superior Optimizada:** Eliminación del botón superior de pantalla encendida para mantener la barra superior ligera y enfocada.
+
+---
+
 ## [1.1.0] - 2026-11-25
 
 ### 🚀 Nuevas Funcionalidades

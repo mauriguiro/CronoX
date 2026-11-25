@@ -69,7 +69,7 @@ class _StopwatchTabState extends State<StopwatchTab> with AutomaticKeepAliveClie
 
     // Iniciar servicio en segundo plano para que no se congele al bloquear la pantalla
     BackgroundService().startService(
-      title: 'CronoX v1.1 - Cronómetro',
+      title: 'CronoX v1.2 - Cronómetro',
       text: 'Corriendo: ${LapItem.formatDuration(_stopwatch.elapsed, showMilliseconds: false)}',
     );
 
@@ -90,7 +90,7 @@ class _StopwatchTabState extends State<StopwatchTab> with AutomaticKeepAliveClie
       // Actualizar notificación en segundo plano cada segundo
       if (timer.tick % 30 == 0) {
         BackgroundService().updateNotification(
-          title: 'CronoX v1.1 - Cronómetro',
+          title: 'CronoX v1.2 - Cronómetro',
           text: 'Corriendo: ${LapItem.formatDuration(currentElapsed, showMilliseconds: false)}',
         );
       }
@@ -110,7 +110,7 @@ class _StopwatchTabState extends State<StopwatchTab> with AutomaticKeepAliveClie
     _timer?.cancel();
 
     BackgroundService().updateNotification(
-      title: 'CronoX v1.1 - Pausado',
+      title: 'CronoX v1.2 - Pausado',
       text: 'Tiempo: ${LapItem.formatDuration(_elapsed, showMilliseconds: false)}',
     );
 

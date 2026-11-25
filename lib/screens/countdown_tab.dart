@@ -101,7 +101,7 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
     WakelockPlus.enable();
 
     BackgroundService().startService(
-      title: 'CronoX v1.1 - Cuenta Regresiva',
+      title: 'CronoX v1.2 - Cuenta Regresiva',
       text: 'Restante: ${LapItem.formatDuration(_remaining, showMilliseconds: false)}',
     );
 
@@ -124,7 +124,7 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
         // Actualizar notificación en segundo plano periódicamente
         if (timer.tick % 10 == 0) {
           BackgroundService().updateNotification(
-            title: 'CronoX v1.1 - Cuenta Regresiva',
+            title: 'CronoX v1.2 - Cuenta Regresiva',
             text: 'Restante: ${LapItem.formatDuration(diff, showMilliseconds: false)}',
           );
         }
@@ -150,7 +150,7 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
       _lastProximitySecondFired = -1;
 
       BackgroundService().updateNotification(
-        title: 'CronoX v1.1 - Reinicio Automático (#$_restartCount)',
+        title: 'CronoX v1.2 - Reinicio Automático (#$_restartCount)',
         text: 'Reinicio #$_restartCount. Restante: ${LapItem.formatDuration(_remaining, showMilliseconds: false)}',
       );
 
@@ -162,7 +162,7 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
       _remaining = Duration.zero;
 
       BackgroundService().updateNotification(
-        title: 'CronoX v1.1 - ¡Tiempo Cumplido!',
+        title: 'CronoX v1.2 - ¡Tiempo Cumplido!',
         text: 'La cuenta regresiva ha llegado a cero.',
       );
 
@@ -177,7 +177,7 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
     _isRunning = false;
 
     BackgroundService().updateNotification(
-      title: 'CronoX v1.1 - Pausado',
+      title: 'CronoX v1.2 - Pausado',
       text: 'Pausado en: ${LapItem.formatDuration(_remaining, showMilliseconds: false)}',
     );
 
