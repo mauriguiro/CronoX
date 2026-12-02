@@ -101,7 +101,7 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
     WakelockPlus.enable();
 
     BackgroundService().startService(
-      title: 'CronoX v1.2 - Cuenta Regresiva',
+      title: 'CronoX v1.3 - Cuenta Regresiva',
       text: 'Restante: ${LapItem.formatDuration(_remaining, showMilliseconds: false)}',
     );
 
@@ -124,7 +124,7 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
         // Actualizar notificación en segundo plano periódicamente
         if (timer.tick % 10 == 0) {
           BackgroundService().updateNotification(
-            title: 'CronoX v1.2 - Cuenta Regresiva',
+            title: 'CronoX v1.3 - Cuenta Regresiva',
             text: 'Restante: ${LapItem.formatDuration(diff, showMilliseconds: false)}',
           );
         }
@@ -150,7 +150,7 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
       _lastProximitySecondFired = -1;
 
       BackgroundService().updateNotification(
-        title: 'CronoX v1.2 - Reinicio Automático (#$_restartCount)',
+        title: 'CronoX v1.3 - Reinicio Automático (#$_restartCount)',
         text: 'Reinicio #$_restartCount. Restante: ${LapItem.formatDuration(_remaining, showMilliseconds: false)}',
       );
 
@@ -162,7 +162,7 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
       _remaining = Duration.zero;
 
       BackgroundService().updateNotification(
-        title: 'CronoX v1.2 - ¡Tiempo Cumplido!',
+        title: 'CronoX v1.3 - ¡Tiempo Cumplido!',
         text: 'La cuenta regresiva ha llegado a cero.',
       );
 
@@ -177,7 +177,7 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
     _isRunning = false;
 
     BackgroundService().updateNotification(
-      title: 'CronoX v1.2 - Pausado',
+      title: 'CronoX v1.3 - Pausado',
       text: 'Pausado en: ${LapItem.formatDuration(_remaining, showMilliseconds: false)}',
     );
 
@@ -264,7 +264,7 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -278,24 +278,25 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
 
           // Tarjeta del contador de reinicios (cuando está en automático o hay reinicios acumulados)
           if (_autoRestart || _restartCount > 0) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             _buildRestartCounterCard(isDark),
           ],
 
-          const SizedBox(height: 16),
-
           // Selector / Ajuste de tiempo inicial (D : H : M : S)
-          if (!_isRunning && !isPaused) _buildTimeAdjuster(isDark),
+          if (!_isRunning && !isPaused) ...[
+            const SizedBox(height: 10),
+            _buildTimeAdjuster(isDark),
+          ],
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 10),
 
           // Opciones de configuración (Reinicio automático y Alerta proximidad)
           _buildConfigurationCards(isDark),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: 12),
 
           // Botones de Control (Reinicio, Iniciar / Pausar / Continuar)
-          _buildControlButtons(isPaused: isPaused),
+          _buildControlButtons(isPaused: isPaused, isDark: isDark),
         ],
       ),
     );
@@ -304,10 +305,10 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
   Widget _buildRestartCounterCard(bool isDark) {
     final hasRestarts = _restartCount > 0;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E293B) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: hasRestarts ? const Color(0xFF10B981) : (isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1)),
           width: 1.5,
@@ -316,9 +317,9 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
             ? [
                 BoxShadow(
                   color: const Color(0xFF10B981).withAlpha(35),
-                  blurRadius: 12,
+                  blurRadius: 10,
                   spreadRadius: 1,
-                  offset: const Offset(0, 3),
+                  offset: const Offset(0, 2),
                 ),
               ]
             : null,
@@ -326,33 +327,35 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
               color: (hasRestarts ? const Color(0xFF10B981) : const Color(0xFFF59E0B)).withAlpha(35),
               shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.replay_rounded,
-              size: 22,
+              size: 18,
               color: hasRestarts ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(
               'Reinicios automáticos',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: isDark ? Colors.white : const Color(0xFF0F172A),
-                fontSize: 14,
+                fontSize: 13.5,
                 fontWeight: FontWeight.bold,
               ),
             ),
           ),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
               color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(8),
               border: Border.all(
                 color: hasRestarts ? const Color(0xFF10B981).withAlpha(120) : (isDark ? const Color(0xFF475569) : const Color(0xFFCBD5E1)),
               ),
@@ -364,7 +367,7 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
                   '#',
                   style: TextStyle(
                     fontFamily: 'monospace',
-                    fontSize: 14,
+                    fontSize: 13,
                     color: Color(0xFF64748B),
                     fontWeight: FontWeight.bold,
                   ),
@@ -374,7 +377,7 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
                   '$_restartCount',
                   style: TextStyle(
                     fontFamily: 'monospace',
-                    fontSize: 20,
+                    fontSize: 17,
                     fontWeight: FontWeight.w800,
                     color: hasRestarts ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
                   ),
@@ -389,25 +392,25 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
 
   Widget _buildTimeAdjuster(bool isDark) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E293B) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1)),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              const Icon(Icons.tune_rounded, size: 18, color: Color(0xFFF59E0B)),
+              const Icon(Icons.tune_rounded, size: 16, color: Color(0xFFF59E0B)),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Configuración de tiempo',
                   style: TextStyle(
                     color: isDark ? Colors.white : const Color(0xFF0F172A),
-                    fontSize: 14,
+                    fontSize: 13,
                     fontWeight: FontWeight.bold,
                   ),
                   maxLines: 1,
@@ -416,7 +419,7 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 6),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Row(
@@ -430,8 +433,8 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
                   isDark: isDark,
                 ),
                 const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4),
-                  child: Text(':', style: TextStyle(color: Color(0xFFFACC15), fontSize: 24, fontWeight: FontWeight.bold)),
+                  padding: EdgeInsets.only(left: 3, right: 3, bottom: 12),
+                  child: Text(':', style: TextStyle(color: Color(0xFFFACC15), fontSize: 20, fontWeight: FontWeight.bold)),
                 ),
                 _buildTimeUnitAdjuster(
                   'HORAS',
@@ -440,8 +443,8 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
                   isDark: isDark,
                 ),
                 const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4),
-                  child: Text(':', style: TextStyle(color: Color(0xFFF59E0B), fontSize: 24, fontWeight: FontWeight.bold)),
+                  padding: EdgeInsets.only(left: 3, right: 3, bottom: 12),
+                  child: Text(':', style: TextStyle(color: Color(0xFFF59E0B), fontSize: 20, fontWeight: FontWeight.bold)),
                 ),
                 _buildTimeUnitAdjuster(
                   'MINUTOS',
@@ -450,8 +453,8 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
                   isDark: isDark,
                 ),
                 const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4),
-                  child: Text(':', style: TextStyle(color: Color(0xFFF59E0B), fontSize: 24, fontWeight: FontWeight.bold)),
+                  padding: EdgeInsets.only(left: 3, right: 3, bottom: 12),
+                  child: Text(':', style: TextStyle(color: Color(0xFFF59E0B), fontSize: 20, fontWeight: FontWeight.bold)),
                 ),
                 _buildTimeUnitAdjuster(
                   'SEGUNDOS',
@@ -475,17 +478,18 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
     required bool isDark,
   }) {
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         HoldRepeatButton(
           onTrigger: () => onAdjust(1),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-            child: Icon(Icons.keyboard_arrow_up, color: accentColor, size: 30),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
+            child: Icon(Icons.keyboard_arrow_up, color: accentColor, size: 26),
           ),
         ),
         Container(
-          width: 58,
-          padding: const EdgeInsets.symmetric(vertical: 6),
+          width: 50,
+          padding: const EdgeInsets.symmetric(vertical: 5),
           decoration: BoxDecoration(
             color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
             borderRadius: BorderRadius.circular(8),
@@ -496,10 +500,10 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
             textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: 'monospace',
-              fontSize: 22,
+              fontSize: 20,
               fontWeight: FontWeight.bold,
               color: accentColor == const Color(0xFFFACC15)
-                  ? const Color(0xFFFACC15)
+                  ? (isDark ? const Color(0xFFFACC15) : const Color(0xFFD97706))
                   : (isDark ? Colors.white : const Color(0xFF0F172A)),
             ),
           ),
@@ -507,17 +511,17 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
         HoldRepeatButton(
           onTrigger: () => onAdjust(-1),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-            child: Icon(Icons.keyboard_arrow_down, color: accentColor, size: 30),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
+            child: Icon(Icons.keyboard_arrow_down, color: accentColor, size: 26),
           ),
         ),
         Text(
           label,
           style: TextStyle(
             color: accentColor == const Color(0xFFFACC15)
-                ? const Color(0xFFFACC15)
+                ? (isDark ? const Color(0xFFFACC15) : const Color(0xFFD97706))
                 : const Color(0xFF64748B),
-            fontSize: 10,
+            fontSize: 9.5,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -527,31 +531,21 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
 
   Widget _buildConfigurationCards(bool isDark) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E293B) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1)),
       ),
       child: Column(
         children: [
           // Switch 1: Reinicio automático
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(
-              'Reinicio Automático',
-              style: TextStyle(
-                color: isDark ? Colors.white : const Color(0xFF0F172A),
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            secondary: Icon(
-              Icons.repeat_rounded,
-              color: _autoRestart ? const Color(0xFF10B981) : const Color(0xFF64748B),
-            ),
-            activeThumbColor: const Color(0xFF10B981),
+          _buildOptionSwitchRow(
+            icon: Icons.repeat_rounded,
+            title: 'Reinicio Automático',
             value: _autoRestart,
+            activeColor: const Color(0xFF10B981),
+            isDark: isDark,
             onChanged: (val) {
               setState(() => _autoRestart = val);
               _saveSettings();
@@ -560,23 +554,13 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
 
           Divider(color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0), height: 1),
 
-          // Switch 2: Alerta de proximidad a 0
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(
-              'Alerta de proximidad a 0',
-              style: TextStyle(
-                color: isDark ? Colors.white : const Color(0xFF0F172A),
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            secondary: Icon(
-              Icons.notification_important_outlined,
-              color: _proximityAlert ? const Color(0xFFF59E0B) : const Color(0xFF64748B),
-            ),
-            activeThumbColor: const Color(0xFFF59E0B),
+          // Switch 2: Alerta de proximidad a 0 (siempre en una sola línea)
+          _buildOptionSwitchRow(
+            icon: Icons.notification_important_outlined,
+            title: 'Alerta de proximidad a 0',
             value: _proximityAlert,
+            activeColor: const Color(0xFFF59E0B),
+            isDark: isDark,
             onChanged: (val) {
               setState(() => _proximityAlert = val);
               _saveSettings();
@@ -587,20 +571,80 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
     );
   }
 
-  Widget _buildControlButtons({required bool isPaused}) {
+  Widget _buildOptionSwitchRow({
+    required IconData icon,
+    required String title,
+    required bool value,
+    required Color activeColor,
+    required bool isDark,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return InkWell(
+      onTap: () => onChanged(!value),
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              size: 20,
+              color: value ? activeColor : const Color(0xFF64748B),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    color: isDark ? Colors.white : const Color(0xFF0F172A),
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Switch(
+              value: value,
+              activeThumbColor: Colors.white,
+              activeTrackColor: activeColor,
+              inactiveThumbColor: isDark ? const Color(0xFF94A3B8) : Colors.white,
+              inactiveTrackColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFCBD5E1),
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              onChanged: onChanged,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildControlButtons({required bool isPaused, required bool isDark}) {
+    final canReset = _remaining != Duration(seconds: _totalConfiguredSeconds);
     return Row(
       children: [
         // Botón REINICIAR (Reset)
         Expanded(
           flex: 1,
           child: ElevatedButton(
-            onPressed: (_remaining != Duration(seconds: _totalConfiguredSeconds)) ? _reset : null,
+            onPressed: canReset ? _reset : null,
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF334155),
               foregroundColor: Colors.white,
-              disabledBackgroundColor: const Color(0xFF1E293B).withAlpha(128),
-              disabledForegroundColor: const Color(0xFF64748B),
-              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+              disabledBackgroundColor: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
+              disabledForegroundColor: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
+              padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 8),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              elevation: canReset ? 1 : 0,
+              side: canReset
+                  ? BorderSide.none
+                  : BorderSide(color: isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1)),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
             child: const FittedBox(
@@ -609,13 +653,13 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.refresh, size: 20),
-                  SizedBox(width: 6),
+                  Icon(Icons.refresh, size: 18),
+                  SizedBox(width: 5),
                   Text(
                     'Reinicio',
                     maxLines: 1,
                     softWrap: false,
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
@@ -623,7 +667,7 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
           ),
         ),
 
-        const SizedBox(width: 10),
+        const SizedBox(width: 8),
 
         // Botón INICIAR / PAUSAR / CONTINUAR
         Expanded(
@@ -635,8 +679,10 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
                   ? const Color(0xFFE11D48)
                   : (isPaused ? const Color(0xFFF59E0B) : const Color(0xFF059669)),
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-              elevation: 4,
+              padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 8),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              elevation: 3,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
             child: FittedBox(
@@ -649,16 +695,16 @@ class _CountdownTabState extends State<CountdownTab> with AutomaticKeepAliveClie
                     _isRunning
                         ? Icons.pause_rounded
                         : (isPaused ? Icons.play_arrow_rounded : Icons.play_arrow_rounded),
-                    size: 22,
+                    size: 20,
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 5),
                   Text(
                     _isRunning
                         ? 'Pausar'
                         : (isPaused ? 'Continuar' : 'Iniciar'),
                     maxLines: 1,
                     softWrap: false,
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                    style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold),
                   ),
                 ],
               ),

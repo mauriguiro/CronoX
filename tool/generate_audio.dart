@@ -1,7 +1,9 @@
-// ignore_for_file: avoid_print, unused_local_variable
+// ignore_for_file: avoid_print
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
+
+const int _sampleRate = 44100;
 
 void main() {
   final dir = Directory('assets/audio');
@@ -9,137 +11,322 @@ void main() {
     dir.createSync(recursive: true);
   }
 
-  // 1. Chime Pro (tono moderno y armónico con ataque brillante)
-  generateHarmonicTone(
-    'assets/audio/sound_chime.wav',
-    freqs: [880.0, 1320.0, 1760.0],
-    weights: [0.6, 0.3, 0.15],
-    durationSec: 0.18,
+  // 0. Doble Pulso Pro (Recomendado) — ~0.46s
+  // Dos tonos musicales potentes y sostenidos (Do6 -> Sol6) con armónicos cálidos y alta presencia.
+  final doublePulse = _buildSequence([
+    _ToneSegment(
+      durationSec: 0.145,
+      freqs: [523.25, 1046.50, 2093.00, 3139.50],
+      weights: [0.30, 1.00, 0.45, 0.22],
+      attackSec: 0.006,
+      releaseSec: 0.025,
+      drive: 1.55,
+    ),
+    _SilenceSegment(0.065),
+    _ToneSegment(
+      durationSec: 0.235,
+      freqs: [783.99, 1567.98, 3135.96, 2351.97],
+      weights: [0.35, 1.00, 0.42, 0.25],
+      attackSec: 0.006,
+      releaseSec: 0.055,
+      drive: 1.65,
+    ),
+  ]);
+  _saveNormalizedWav('assets/audio/sound_double_beep.wav', doublePulse);
+
+  // 1. Campana Deportiva — ~0.62s
+  // Doble campanada armónica brillante y resonante (Mi6 -> Si6), clara y agradable.
+  final chime = _generateDualBell(
+    totalDurationSec: 0.62,
+    hit1Freq: 1318.51, // E6
+    hit2Freq: 1975.53, // B6
+    hit2DelaySec: 0.135,
   );
+  _saveNormalizedWav('assets/audio/sound_chime.wav', chime);
 
-  // 2. Doble Bip Clásico deportivo (Pip-pip estilo Casio G-Shock / Gymboss)
-  generateDoubleBeep(
-    'assets/audio/sound_double_beep.wav',
-    freq: 1760.0,
-    burstSec: 0.05,
-    silenceSec: 0.04,
-  );
+  // 2. Bip Digital Potente — ~0.44s
+  // Dos pulsos digitales firmes y llenos estilo cronómetro profesional (1500 Hz con armónicos impares).
+  final digital = _buildSequence([
+    _ToneSegment(
+      durationSec: 0.150,
+      freqs: [750.0, 1500.0, 3000.0, 4500.0],
+      weights: [0.22, 1.00, 0.28, 0.30],
+      attackSec: 0.005,
+      releaseSec: 0.020,
+      drive: 1.85,
+    ),
+    _SilenceSegment(0.065),
+    _ToneSegment(
+      durationSec: 0.215,
+      freqs: [750.0, 1500.0, 3000.0, 4500.0],
+      weights: [0.22, 1.00, 0.28, 0.30],
+      attackSec: 0.005,
+      releaseSec: 0.035,
+      drive: 1.90,
+    ),
+  ]);
+  _saveNormalizedWav('assets/audio/sound_digital.wav', digital);
 
-  // 3. Tono Digital Enérgico (1200Hz limpio y penetrante)
-  generateHarmonicTone(
-    'assets/audio/sound_digital.wav',
-    freqs: [1200.0, 2400.0],
-    weights: [0.75, 0.25],
-    durationSec: 0.12,
-  );
+  // 3. Alerta Triple (Máxima Potencia) — ~0.58s
+  // Tres pulsos ascendentes (Si5 -> Mi6 -> Si6) imposibles de pasar por alto.
+  final tripleAlert = _buildSequence([
+    _ToneSegment(
+      durationSec: 0.115,
+      freqs: [493.88, 987.77, 1975.53, 2963.30],
+      weights: [0.28, 1.00, 0.48, 0.28],
+      attackSec: 0.005,
+      releaseSec: 0.018,
+      drive: 1.80,
+    ),
+    _SilenceSegment(0.045),
+    _ToneSegment(
+      durationSec: 0.115,
+      freqs: [659.25, 1318.51, 2637.02, 3955.53],
+      weights: [0.28, 1.00, 0.48, 0.25],
+      attackSec: 0.005,
+      releaseSec: 0.018,
+      drive: 1.85,
+    ),
+    _SilenceSegment(0.045),
+    _ToneSegment(
+      durationSec: 0.250,
+      freqs: [987.77, 1975.53, 2963.30, 3951.06],
+      weights: [0.40, 1.00, 0.40, 0.22],
+      attackSec: 0.005,
+      releaseSec: 0.055,
+      drive: 1.95,
+    ),
+  ]);
+  _saveNormalizedWav('assets/audio/sound_triple_alert.wav', tripleAlert);
 
-  // 4. Bip de cuenta regresiva (bip de proximidad dinámico)
-  generateHarmonicTone(
-    'assets/audio/beep_countdown.wav',
-    freqs: [1000.0, 1500.0],
-    weights: [0.7, 0.3],
-    durationSec: 0.12,
-  );
+  // 4. Bip de proximidad de cuenta regresiva (5..4..3..2) — ~0.22s
+  // Pulso claro, sostenido y bien audible sin superponerse con el ritmo de 1 segundo.
+  final countdownBeep = _buildSequence([
+    _ToneSegment(
+      durationSec: 0.215,
+      freqs: [587.33, 1174.66, 2349.32, 3523.98],
+      weights: [0.25, 1.00, 0.42, 0.20],
+      attackSec: 0.005,
+      releaseSec: 0.040,
+      drive: 1.70,
+    ),
+  ]);
+  _saveNormalizedWav('assets/audio/beep_countdown.wav', countdownBeep);
 
-  // 5. Beep largo de finalización (acorde triunfal sostenido y armónico)
-  generateHarmonicTone(
-    'assets/audio/beep_long.wav',
-    freqs: [1046.5, 1318.5, 1567.98], // Do-Mi-Sol mayor brillante
-    weights: [0.5, 0.3, 0.25],
-    durationSec: 0.85,
-  );
+  // 5. Alerta larga de finalización (cuenta regresiva llega a 0) — ~1.05s
+  // Acorde brillante sostenido con presencia y potencia clara.
+  final longBeep = _generateFinishChord(durationSec: 1.05);
+  _saveNormalizedWav('assets/audio/beep_long.wav', longBeep);
 
-  // Reemplazar beep_short por defecto con el nuevo Chime Pro enriquecido
-  File('assets/audio/sound_chime.wav').copySync('assets/audio/beep_short.wav');
+  // Mantener beep_short.wav sincronizado con el sonido principal recomendado
+  File('assets/audio/sound_double_beep.wav').copySync('assets/audio/beep_short.wav');
 
-  print('Audio files generated successfully!');
+  print('All audio files generated successfully!');
 }
 
-void generateHarmonicTone(
-  String path, {
-  required List<double> freqs,
-  required List<double> weights,
-  required double durationSec,
+abstract class _AudioSegment {}
+
+class _SilenceSegment extends _AudioSegment {
+  final double durationSec;
+  _SilenceSegment(this.durationSec);
+}
+
+class _ToneSegment extends _AudioSegment {
+  final double durationSec;
+  final List<double> freqs;
+  final List<double> weights;
+  final double attackSec;
+  final double releaseSec;
+  final double drive;
+
+  _ToneSegment({
+    required this.durationSec,
+    required this.freqs,
+    required this.weights,
+    this.attackSec = 0.006,
+    this.releaseSec = 0.03,
+    this.drive = 1.6,
+  });
+}
+
+List<double> _buildSequence(List<_AudioSegment> segments) {
+  final samples = <double>[];
+  // Pequeño silencio inicial (8ms) para evitar clicks de arranque del hardware Android
+  final leadIn = (_sampleRate * 0.008).toInt();
+  for (int i = 0; i < leadIn; i++) {
+    samples.add(0.0);
+  }
+
+  for (final seg in segments) {
+    if (seg is _SilenceSegment) {
+      final count = (_sampleRate * seg.durationSec).toInt();
+      for (int i = 0; i < count; i++) {
+        samples.add(0.0);
+      }
+    } else if (seg is _ToneSegment) {
+      final count = (_sampleRate * seg.durationSec).toInt();
+      final attackSamples = max(1, (_sampleRate * seg.attackSec).toInt());
+      final releaseSamples = max(1, (_sampleRate * seg.releaseSec).toInt());
+      final weightSum = seg.weights.fold<double>(0.0, (a, b) => a + b);
+
+      for (int i = 0; i < count; i++) {
+        final t = i / _sampleRate;
+        double env = 1.0;
+        if (i < attackSamples) {
+          env = sin((pi / 2.0) * (i / attackSamples));
+        } else if (i > count - releaseSamples) {
+          final rem = (count - i) / releaseSamples;
+          env = sin((pi / 2.0) * rem.clamp(0.0, 1.0));
+        } else {
+          // Ligera caída controlada para sonar natural pero manteniendo alta energía sostenida
+          final sustainProgress = (i - attackSamples) / max(1, count - attackSamples - releaseSamples);
+          env = 1.0 - (0.12 * sustainProgress);
+        }
+
+        double raw = 0.0;
+        for (int j = 0; j < seg.freqs.length; j++) {
+          raw += seg.weights[j] * sin(2.0 * pi * seg.freqs[j] * t);
+        }
+        raw /= weightSum;
+
+        // Soft saturation para aumentar volumen percibido (RMS) sin distorsión áspera
+        final shaped = _tanh(raw * seg.drive) / _tanh(seg.drive);
+        samples.add(shaped * env);
+      }
+    }
+  }
+
+  return samples;
+}
+
+List<double> _generateDualBell({
+  required double totalDurationSec,
+  required double hit1Freq,
+  required double hit2Freq,
+  required double hit2DelaySec,
 }) {
-  const sampleRate = 44100;
-  final numSamples = (sampleRate * durationSec).toInt();
+  final leadIn = (_sampleRate * 0.008).toInt();
+  final totalSamples = leadIn + (_sampleRate * totalDurationSec).toInt();
+  final samples = List<double>.filled(totalSamples, 0.0);
+
+  void addBellHit(double startSec, double baseFreq, double gain) {
+    final startIdx = leadIn + (_sampleRate * startSec).toInt();
+    // Parciales armónicos y de campana cálida
+    final partials = [
+      (baseFreq * 0.5, 0.35, 3.2),  // cuerpo de octava grave
+      (baseFreq * 1.0, 1.00, 3.6),  // fundamental brillante
+      (baseFreq * 2.0, 0.50, 5.5),  // octava superior
+      (baseFreq * 2.756, 0.22, 8.5), // parcial metálico clásico de campana
+      (baseFreq * 3.0, 0.25, 7.0),  // brillo armónico
+    ];
+    final attackSamples = (_sampleRate * 0.004).toInt();
+
+    for (int i = startIdx; i < totalSamples; i++) {
+      final localIdx = i - startIdx;
+      final t = localIdx / _sampleRate;
+      final attack = localIdx < attackSamples ? (localIdx / attackSamples) : 1.0;
+
+      double sum = 0.0;
+      for (final (f, w, decay) in partials) {
+        sum += w * exp(-decay * t) * sin(2.0 * pi * f * t);
+      }
+      sum /= 2.32;
+      // Suave fade-out al final del archivo
+      final tailSamples = (_sampleRate * 0.04).toInt();
+      double tailEnv = 1.0;
+      if (i > totalSamples - tailSamples) {
+        tailEnv = (totalSamples - i) / tailSamples;
+      }
+      samples[i] += gain * attack * tailEnv * sum;
+    }
+  }
+
+  addBellHit(0.0, hit1Freq, 0.85);
+  addBellHit(hit2DelaySec, hit2Freq, 1.0);
+
+  // Compresión suave para levantar el cuerpo sin perder claridad cristalina de campana
+  for (int i = 0; i < samples.length; i++) {
+    samples[i] = _tanh(samples[i] * 1.55);
+  }
+  return samples;
+}
+
+List<double> _generateFinishChord({required double durationSec}) {
+  final leadIn = (_sampleRate * 0.008).toInt();
+  final bodySamples = (_sampleRate * durationSec).toInt();
+  final totalSamples = leadIn + bodySamples;
+  final samples = List<double>.filled(totalSamples, 0.0);
+
+  // Acorde brillante Do mayor (C5 + C6 + E6 + G6 + C7) con ataque rápido y sustain potente
+  final freqs = [523.25, 1046.50, 1318.51, 1567.98, 2093.00];
+  final weights = [0.40, 0.90, 0.70, 0.65, 0.35];
+  final weightSum = weights.fold<double>(0.0, (a, b) => a + b);
+
+  final attackSamples = (_sampleRate * 0.010).toInt();
+  final releaseSamples = (_sampleRate * 0.180).toInt();
+
+  for (int i = 0; i < bodySamples; i++) {
+    final t = i / _sampleRate;
+    double env = 1.0;
+    if (i < attackSamples) {
+      env = sin((pi / 2.0) * (i / attackSamples));
+    } else if (i > bodySamples - releaseSamples) {
+      final rem = (bodySamples - i) / releaseSamples;
+      env = sin((pi / 2.0) * rem.clamp(0.0, 1.0));
+    } else {
+      final p = (i - attackSamples) / max(1, bodySamples - attackSamples - releaseSamples);
+      env = 1.0 - 0.18 * p;
+    }
+
+    // Sutil modulación de amplitud (tremolo suave) para que destaque aún más al finalizar
+    final shimmer = 0.92 + 0.08 * sin(2.0 * pi * 9.0 * t);
+
+    double raw = 0.0;
+    for (int j = 0; j < freqs.length; j++) {
+      raw += weights[j] * sin(2.0 * pi * freqs[j] * t);
+    }
+    raw /= weightSum;
+
+    samples[leadIn + i] = _tanh(raw * 1.75) * env * shimmer;
+  }
+
+  return samples;
+}
+
+double _tanh(double x) {
+  final e2x = exp(2.0 * x.clamp(-10.0, 10.0));
+  return (e2x - 1.0) / (e2x + 1.0);
+}
+
+void _saveNormalizedWav(String path, List<double> samples) {
+  double maxAbs = 0.0;
+  for (final s in samples) {
+    final a = s.abs();
+    if (a > maxAbs) maxAbs = a;
+  }
+  final scale = maxAbs > 0 ? (31800.0 / maxAbs) : 1.0;
+
+  double sumSq = 0.0;
+  final numSamples = samples.length;
   final dataSize = numSamples * 2;
   final fileSize = 36 + dataSize;
 
   final bytes = BytesBuilder();
-  _writeWavHeader(bytes, fileSize, dataSize, sampleRate);
-
-  final attackSamples = (sampleRate * 0.008).toInt();
-  final decaySamples = (sampleRate * 0.03).toInt();
+  _writeWavHeader(bytes, fileSize, dataSize, _sampleRate);
 
   for (int i = 0; i < numSamples; i++) {
-    final t = i / sampleRate;
-    double envelope = 1.0;
-    if (i < attackSamples) {
-      envelope = i / attackSamples;
-    } else {
-      // Decaimiento exponencial suave
-      envelope = exp(-4.0 * (i - attackSamples) / (numSamples - attackSamples));
-    }
-
-    double sampleSum = 0.0;
-    for (int j = 0; j < freqs.length; j++) {
-      sampleSum += weights[j] * sin(2.0 * pi * freqs[j] * t);
-    }
-
-    final sampleVal = (sampleSum * envelope * 30000.0).clamp(-32768.0, 32767.0).toInt();
-    final sampleData = ByteData(2)..setInt16(0, sampleVal, Endian.little);
-    bytes.add(sampleData.buffer.asUint8List());
-  }
-
-  File(path).writeAsBytesSync(bytes.toBytes());
-  print('Generated $path');
-}
-
-void generateDoubleBeep(
-  String path, {
-  required double freq,
-  required double burstSec,
-  required double silenceSec,
-}) {
-  const sampleRate = 44100;
-  final burstSamples = (sampleRate * burstSec).toInt();
-  final silenceSamples = (sampleRate * silenceSec).toInt();
-  final totalSamples = burstSamples * 2 + silenceSamples;
-  final dataSize = totalSamples * 2;
-  final fileSize = 36 + dataSize;
-
-  final bytes = BytesBuilder();
-  _writeWavHeader(bytes, fileSize, dataSize, sampleRate);
-
-  int sampleIdx = 0;
-
-  // Burst 1
-  for (int i = 0; i < burstSamples; i++, sampleIdx++) {
-    final t = sampleIdx / sampleRate;
-    final env = sin(pi * i / burstSamples);
-    final val = (env * 28000.0 * sin(2.0 * pi * freq * t)).toInt();
-    final sampleData = ByteData(2)..setInt16(0, val, Endian.little);
-    bytes.add(sampleData.buffer.asUint8List());
-  }
-
-  // Silence
-  for (int i = 0; i < silenceSamples; i++, sampleIdx++) {
-    final sampleData = ByteData(2)..setInt16(0, 0, Endian.little);
-    bytes.add(sampleData.buffer.asUint8List());
-  }
-
-  // Burst 2 (ligeramente más agudo para dar musicalidad)
-  for (int i = 0; i < burstSamples; i++, sampleIdx++) {
-    final t = sampleIdx / sampleRate;
-    final env = sin(pi * i / burstSamples);
-    final val = (env * 30000.0 * sin(2.0 * pi * (freq * 1.15) * t)).toInt();
+    final val = (samples[i] * scale).round().clamp(-32768, 32767);
+    final norm = val / 32768.0;
+    sumSq += norm * norm;
     final sampleData = ByteData(2)..setInt16(0, val, Endian.little);
     bytes.add(sampleData.buffer.asUint8List());
   }
 
   File(path).writeAsBytesSync(bytes.toBytes());
-  print('Generated $path');
+  final rms = sqrt(sumSq / max(1, numSamples));
+  final rmsDb = rms > 0 ? (20.0 * log(rms) / ln10) : -99.0;
+  final durationMs = (numSamples / _sampleRate * 1000).round();
+  print('Generated $path (${durationMs}ms, RMS: ${rmsDb.toStringAsFixed(1)} dBFS)');
 }
 
 void _writeWavHeader(BytesBuilder bytes, int fileSize, int dataSize, int sampleRate) {

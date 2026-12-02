@@ -11,7 +11,7 @@ class AudioService {
   double _volume = 1.0;
   bool _isInitialized = false;
 
-  // 0: Doble Bip Deportivo, 1: Chime Armónico, 2: Digital Clásico
+  // 0: Doble Pulso Pro, 1: Campana Deportiva, 2: Bip Digital Potente, 3: Alerta Triple
   int _soundType = 0;
 
   bool get isMuted => _isMuted;
@@ -21,21 +21,27 @@ class AudioService {
   static const List<Map<String, String>> availableSounds = [
     {
       'id': '0',
-      'name': 'Doble Bip Deportivo (Recomendado)',
-      'desc': 'Pip-pip enérgico de 1760Hz, nítido y audible en movimiento',
+      'name': 'Doble Pulso Pro (Recomendado)',
+      'desc': 'Dos tonos claros y sostenidos (Do-Sol), potentes y fáciles de distinguir',
       'file': 'audio/sound_double_beep.wav',
     },
     {
       'id': '1',
-      'name': 'Chime Armónico',
-      'desc': 'Tono musical brillante con armónicos de campana',
+      'name': 'Campana Deportiva',
+      'desc': 'Doble campanada brillante y resonante, agradable y bien audible',
       'file': 'audio/sound_chime.wav',
     },
     {
       'id': '2',
-      'name': 'Digital Clásico',
-      'desc': 'Tono digital limpio y penetrante de 1200Hz',
+      'name': 'Bip Digital Potente',
+      'desc': 'Doble bip digital firme y sostenido estilo cronómetro deportivo',
       'file': 'audio/sound_digital.wav',
+    },
+    {
+      'id': '3',
+      'name': 'Alerta Triple (Máxima Potencia)',
+      'desc': 'Tres pulsos ascendentes enérgicos, imposibles de pasar por alto',
+      'file': 'audio/sound_triple_alert.wav',
     },
   ];
 

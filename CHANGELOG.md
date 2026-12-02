@@ -3,6 +3,28 @@ Todos los cambios notables de este proyecto están documentados en este archivo.
 
 ---
 
+## [1.3.0] - 2026-12-02
+
+### 🔊 Rediseño Completo de Alertas Sonoras
+* **Sonidos Más Potentes y Prolongados:** Regeneración de todos los archivos de audio a 44.1 kHz con envolventes sostenidas (430–630 ms), armónicos de alta claridad en parlantes móviles, normalización a pico alto y saturación suave para mayor volumen percibido sin distorsión.
+* **Catálogo Actualizado (4 tonos seleccionables):**
+  * **Doble Pulso Pro (Recomendado):** Dos tonos musicales sostenidos (`Do → Sol`, 453 ms).
+  * **Campana Deportiva:** Doble campanada brillante y resonante (628 ms).
+  * **Bip Digital Potente:** Doble bip digital firme estilo cronómetro deportivo (438 ms).
+  * **Alerta Triple (Máxima Potencia):** Nueva opción con tres pulsos ascendentes (578 ms) diseñada para entornos ruidosos o el bolsillo.
+* **Cuenta Regresiva Reforzada:** Mejora de potencia y claridad en el bip de proximidad (`223 ms`) y en el acorde final sostenido (`1.05 s`).
+
+### 🎛️ Mejoras en el Cronómetro
+* **Interruptor ON/OFF para Aviso Sonoro Periódico:** Incorporación de switch de activación/desactivación con estado visible y persistencia en `SharedPreferences`, recordando el último intervalo seleccionado.
+* **Acceso Directo a "Personalizado" sin Scroll Horizontal:** Eliminación del desplazamiento horizontal y de la opción redundante "Sin bip"; las frecuencias rápidas (`30s`, `1 min`, `2 min`, `5 min`) se distribuyen en una fila uniforme con el botón **Personalizado** siempre visible debajo.
+
+### 🎨 Optimización Visual y Contraste
+* **"Alerta de proximidad a 0" en Una Sola Línea:** Reemplazo de `SwitchListTile` por filas compactas ajustables para evitar saltos de línea no deseados.
+* **Espaciado Compacto y Equilibrado:** Optimización de márgenes, cajones numéricos, pestañas superiores y botones de control en Cuenta Regresiva y Cronómetro, eliminando el espacio doble cuando el temporizador está corriendo.
+* **Contraste en Modo Claro:** Corrección del contraste en los botones deshabilitados (**Reinicio** y **Vuelta**) y mejora de legibilidad en el botón **Vuelta** activo en modo claro y oscuro.
+
+---
+
 ## [1.2.0] - 2026-11-25
 
 ### 🔊 Audio y Sonido Multimedia

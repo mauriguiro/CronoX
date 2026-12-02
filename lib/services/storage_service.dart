@@ -14,6 +14,17 @@ class StorageService {
   }
 
   // Cronómetro
+  bool getStopwatchBeepEnabled() {
+    final stored = _prefs?.getBool('sw_beep_enabled');
+    if (stored != null) return stored;
+    // Retrocompatibilidad: si antes tenía "Sin bip" (0), inicia desactivado
+    return getStopwatchBeepInterval() > 0;
+  }
+
+  Future<void> setStopwatchBeepEnabled(bool enabled) async {
+    await _prefs?.setBool('sw_beep_enabled', enabled);
+  }
+
   int getStopwatchBeepInterval() => _prefs?.getInt('sw_beep_interval') ?? 60; // 60 segundos por defecto (1 min)
   Future<void> setStopwatchBeepInterval(int seconds) async {
     await _prefs?.setInt('sw_beep_interval', seconds);
@@ -24,7 +35,7 @@ class StorageService {
     await _prefs?.setInt('sw_custom_beep_interval', seconds);
   }
 
-  // Sonido seleccionado (0: Doble Bip Deportivo, 1: Chime, 2: Digital)
+  // Sonido seleccionado (0: Doble Pulso Pro, 1: Campana Deportiva, 2: Bip Digital Potente, 3: Alerta Triple)
   int getSoundType() => _prefs?.getInt('selected_sound_type') ?? 0;
   Future<void> setSoundType(int type) async {
     await _prefs?.setInt('selected_sound_type', type);

@@ -183,7 +183,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
             const SizedBox(width: 8),
             const Text(
-              'v1.2',
+              'v1.3',
               style: TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
             ),
           ],
@@ -287,7 +287,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 ),
               ),
               child: Text(
-                'v1.2',
+                'v1.3',
                 style: TextStyle(
                   color: isDark ? const Color(0xFF00E5FF) : const Color(0xFF0284C7),
                   fontSize: 10,
@@ -349,12 +349,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
               tabs: const [
                 Tab(
-                  icon: Icon(Icons.timer_outlined, size: 18),
+                  height: 46,
+                  icon: Icon(Icons.timer_outlined, size: 17),
                   text: 'Cronómetro',
                   iconMargin: EdgeInsets.only(bottom: 2),
                 ),
                 Tab(
-                  icon: Icon(Icons.hourglass_bottom_rounded, size: 18),
+                  height: 46,
+                  icon: Icon(Icons.hourglass_bottom_rounded, size: 17),
                   text: 'Cuenta Regresiva',
                   iconMargin: EdgeInsets.only(bottom: 2),
                 ),
